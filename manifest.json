@@ -1,0 +1,17 @@
+{
+  "name": "Cadence \u2014 Routine & Self-Improvement",
+  "short_name": "Cadence",
+  "description": "Minimalist offline-ready personal routine checklist, weekly timetable, missed-task recovery, and self-improvement companion.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f8f7",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

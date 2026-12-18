@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Minimalist offline-ready personal routine checklist, weekly timetable, missed-task recovery, and self-improvement companion." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Cadence — Routine &amp; Self-Improvement</title>
+  <style>
+    :root {
+      --bg: #f8f8f7;
+      --surface: #ffffff;
+      --surface-subtle: #f2f2f0;
+      --surface-hover: #eaeae7;
+      --border: #e4e4e0;
+      --border-strong: #cfcfca;
+      --text: #18181b;
+      --text-muted: #52525b;
+      --text-subtle: #71717a;
+      --accent: #18181b;
+      --accent-text: #ffffff;
+      --accent-soft: #f0f0ed;
+      --success: #15803d;
+      --success-soft: #ecfdf5;
+      --success-border: #bbf7d0;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --info: #1d4ed8;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 6px 24px rgba(0,0,0,0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0f11;
+      --surface: #18181b;
+      --surface-subtle: #202024;
+      --surface-hover: #27272b;
+      --border: #2b2b30;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-subtle: #71717a;
+      --accent: #f4f4f5;
+      --accent-text: #18181b;
+      --accent-soft: #27272a;
+      --success: #4ade80;
+      --success-soft: rgba(22, 101, 52, 0.25);
+      --success-border: rgba(74, 222, 128, 0.3);
+      --warning: #fbbf24;
+      --warning-soft: rgba(146, 64, 14, 0.25);
+      --warning-border: rgba(251, 191, 36, 0.3);
+      --danger: #f87171;
+      --danger-soft: rgba(153, 27, 27, 0.25);
+      --danger-border: rgba(248, 113, 113, 0.3);
+      --info: #60a5fa;
+      --info-soft: rgba(30, 64, 175, 0.25);
+      --info-border: rgba(96, 165, 250, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+    }
+    button:active { transform: scale(0.985); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Layout Shell */
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+    .streak-pill strong { color: var(--text); font-weight: 600; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .icon-btn:hover { background: var(--surface-subtle); color: var(--text); }
+
+    /* Pinned Long-Term Goal Banner (Always shown on open) */
+    .goal-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .goal-banner-main { flex: 1; min-width: 240px; }
+    .goal-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin-bottom: 6px;
+    }
+    .goal-text {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .goal-empty { color: var(--text-subtle); font-weight: 500; }
+    .goal-meta {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 720px;
+    }
+    .goal-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); }
+    .btn-ghost {
+      color: var(--text-muted);
+      padding: 6px 10px;
+    }
+    .btn-ghost:hover { background: var(--surface-subtle); color: var(--text); }
+    .btn-warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+    .btn-warning:hover { opacity: 0.9; }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+      font-weight: 600;
+    }
+
+    /* Progress Bar Card */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .progress-label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+    .progress-pct { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .progress-fill.complete { background: var(--success); }
+
+    /* Missed Tasks Banner */
+    .missed-banner {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .missed-banner-info h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--warning);
+      margin-bottom: 2px;
+    }
+    .missed-banner-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    /* Today Grid */
+    .today-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .today-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Today Block List */
+    .block-list { display: flex; flex-direction: column; gap: 10px; }
+    .today-block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: var(--surface);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .today-block:hover { border-color: var(--border-strong); }
+    .today-block.status-done { background: var(--success-soft); border-color: var(--success-border); }
+    .today-block.status-missed { background: var(--warning-soft); border-color: var(--warning-border); }
+    .today-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .today-block-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .time-chip {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .color-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .today-block-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .badge-resched {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: var(--info-border);
+    }
+    .badge-missed {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+    .badge-done {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+    .today-subtasks {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      transition: background 0.12s ease;
+    }
+    .check-row:hover { background: var(--surface-subtle); }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-text { font-size: 13px; word-break: break-word; }
+    .check-text.done { text-decoration: line-through; color: var(--text-subtle); }
+
+    /* Daily Tasks Input */
+    .inline-add {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 76px; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-subtle);
+    }
+    .empty-state p { margin-bottom: 12px; font-size: 13px; }
+
+    /* Timetable Table */
+    .timetable-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    table.timetable {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+    .timetable thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .timetable thead th:last-child { border-right: none; }
+    .timetable thead th.time-col {
+      width: 82px;
+      left: 0;
+      z-index: 3;
+      text-align: right;
+      padding-right: 10px;
+    }
+    .timetable thead th.is-today {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .timetable tbody td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 4px;
+      vertical-align: top;
+      height: 58px;
+      background: var(--surface);
+    }
+    .timetable tbody tr:last-child td { border-bottom: none; }
+    .timetable tbody td:last-child { border-right: none; }
+    .timetable tbody td.time-cell {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--surface-subtle);
+      color: var(--text-subtle);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      padding: 8px 10px 4px 4px;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    .timetable tbody td.is-today-col { background: var(--accent-soft); }
+    .timetable tbody td.is-now-cell { box-shadow: inset 0 2px 0 var(--info); }
+
+    .tt-slot {
+      width: 100%;
+      height: 100%;
+      min-height: 48px;
+      border-radius: 7px;
+      padding: 6px 7px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid transparent;
+    }
+    .tt-slot.empty {
+      color: transparent;
+      font-size: 11px;
+      align-items: center;
+      justify-content: center;
+    }
+    .tt-slot.empty:hover {
+      background: var(--surface-subtle);
+      color: var(--text-subtle);
+      border-color: var(--border-strong);
+      border-style: dashed;
+    }
+    .tt-slot.filled {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .tt-slot.filled:hover { border-color: var(--accent); }
+    .tt-slot.done { background: var(--success-soft); border-color: var(--success-border); }
+    .tt-slot.missed { background: var(--warning-soft); border-color: var(--warning-border); }
+    .tt-slot.resched { background: var(--info-soft); border-color: var(--info-border); }
+    .tt-slot-title {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.25;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .tt-slot-meta {
+      font-size: 10px;
+      color: var(--text-subtle);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    /* Coach View */
+    .coach-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .coach-grid { grid-template-columns: 1fr; }
+    }
+    .tip-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .tip-category {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin-bottom: 6px;
+    }
+    .tip-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .tip-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .saved-tip-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .saved-tip-item p { font-size: 12.5px; color: var(--text-muted); }
+
+    /* Settings */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .field-hint { font-size: 11px; color: var(--text-subtle); margin-top: 4px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .modal-sub { font-size: 12px; color: var(--text-subtle); margin-top: 2px; }
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    /* Color Swatches */
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      padding: 2px;
+      background-clip: content-box;
+    }
+    .swatch.selected { border-color: var(--accent); }
+
+    /* Subtask Editor */
+    .subtask-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .subtask-editor-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Day Copy Chips */
+    .day-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .day-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface);
+    }
+    .day-chip.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* Wizard Steps */
+    .wizard-steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .wizard-step-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+    }
+    .wizard-step-bar.done { background: var(--accent); }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .hidden { display: none !important; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div>
+          <div class="brand-title">Cadence</div>
+          <div class="brand-sub" id="todayDateLabel">Loading...</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="streak-pill" title="Consecutive days completing 70% or more of your planned tasks">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <span><strong id="streakCount">0</strong> day streak</span>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button class="icon-btn" id="openSettingsIconBtn" type="button" title="Settings &amp; Backup" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Long-Term Goal Section (Displayed every time app opens) -->
+    <section class="goal-banner" aria-label="Long-term goal">
+      <div class="goal-banner-main">
+        <div class="goal-eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          Long-Term Goal
+        </div>
+        <div class="goal-text" id="goalDisplayText">Set your long-term goal to keep it front and center.</div>
+        <div class="goal-meta" id="goalDisplayMeta"></div>
+      </div>
+      <div class="goal-actions">
+        <button class="btn btn-secondary btn-sm" id="editGoalBtn" type="button">Edit Goal</button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="Primary views">
+      <button class="nav-tab active" data-tab="today" type="button">Today</button>
+      <button class="nav-tab" data-tab="timetable" type="button">Timetable</button>
+      <button class="nav-tab" data-tab="coach" type="button">Self-Improvement</button>
+      <button class="nav-tab" data-tab="settings" type="button">Settings</button>
+      <span class="tab-badge hidden" id="missedTabBadge">0 missed</span>
+    </nav>
+
+    <!-- Daily Progress Bar -->
+    <section class="progress-card" id="progressBarSection">
+      <div class="progress-top">
+        <span class="progress-label" id="progressSummary">Today's progress: 0 of 0 completed</span>
+        <span class="progress-pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- Missed Task Compensation Banner -->
+    <section class="missed-banner hidden" id="missedBanner">
+      <div class="missed-banner-info">
+        <h3 id="missedBannerTitle">Missed tasks ready to compensate</h3>
+        <p id="missedBannerDesc">Auto-reschedule will place them into the next free slot(s) in today's timetable.</p>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-warning btn-sm" id="autoRescheduleAllBtn" type="button">Auto-Reschedule Today</button>
+      </div>
+    </section>
+
+    <!-- VIEW: TODAY -->
+    <main class="view active" id="view-today">
+      <div class="today-grid">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Today's Schedule Blocks</h2>
+              <p class="card-sub">Click a block header to edit up to 5 custom sub-tasks or mark it missed.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="addTodayBlockBtn" type="button">+ Add Block</button>
+          </div>
+          <div class="block-list" id="todayBlocksList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Daily Tasks</h2>
+              <p class="card-sub">Flexible checklist items for today outside fixed time slots.</p>
+            </div>
+          </div>
+          <form class="inline-add" id="dailyTaskForm">
+            <input class="input" id="dailyTaskInput" type="text" placeholder="Add a daily task (e.g., Drink 2L water)" autocomplete="off" />
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+          <div class="block-list" id="dailyTasksList"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW: TIMETABLE -->
+    <section class="view" id="view-timetable">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Weekly Timetable</h2>
+            <p class="card-sub">Click any cell to add or customize a block (up to 5 tasks per block). Adjust hours in Settings.</p>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-primary btn-sm" id="openRoutineTextBtn" type="button">Describe Routine</button>
+            <span class="badge badge-done">Done</span>
+            <span class="badge badge-missed">Missed</span>
+            <span class="badge badge-resched">Rescheduled</span>
+          </div>
+        </div>
+        <div class="timetable-wrap">
+          <table class="timetable" id="timetableTable">
+            <thead id="timetableHead"></thead>
+            <tbody id="timetableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: SELF-IMPROVEMENT COACH -->
+    <section class="view" id="view-coach">
+      <div class="coach-grid">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Personalized Tips</h2>
+              <p class="card-sub" id="coachModeSub">Tailored from your self-description, goal, and today's routine (works offline).</p>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-secondary btn-sm" id="nextOfflineTipBtn" type="button">Next Tip</button>
+              <button class="btn btn-primary btn-sm" id="generateAiTipBtn" type="button">Live AI Tip</button>
+            </div>
+          </div>
+
+          <div class="tip-card" id="activeTipCard">
+            <div class="tip-category" id="activeTipCategory">Personalized Insight</div>
+            <h3 class="tip-title" id="activeTipTitle">Start small, stay consistent</h3>
+            <p class="tip-body" id="activeTipBody"></p>
+            <div class="flex-row mt-12">
+              <button class="btn btn-secondary btn-sm" id="saveCurrentTipBtn" type="button">Save Tip</button>
+            </div>
+          </div>
+
+          <div class="field mt-12">
+            <label for="coachSelfDescInput">Your Self-Description (used to personalize tips)</label>
+            <textarea class="textarea" id="coachSelfDescInput" placeholder="Describe your habits, strengths, distractions, energy peaks, and what tends to hold you back..."></textarea>
+            <div class="flex-row mt-8">
+              <button class="btn btn-secondary btn-sm" id="saveCoachDescBtn" type="button">Update Description &amp; Refresh Tips</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Saved Tips &amp; Reminders</h2>
+              <p class="card-sub">Your own principles and bookmarked insights.</p>
+            </div>
+          </div>
+          <form class="inline-add" id="customMantraForm">
+            <input class="input" id="customMantraInput" type="text" placeholder="Write a personal tip or mantra..." />
+            <button class="btn btn-secondary" type="submit">Save</button>
+          </form>
+          <div id="savedTipsList"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW: SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="settings-grid">
+        <section class="card">
+          <h2 class="card-title mb-8">Timetable Hours</h2>
+          <p class="card-sub mb-8">Customize the rows displayed in your weekly timetable table.</p>
+          <div class="form-row">
+            <div class="field">
+              <label for="startHourSelect">Start Hour</label>
+              <select class="select" id="startHourSelect"></select>
+            </div>
+            <div class="field">
+              <label for="endHourSelect">End Hour</label>
+              <select class="select" id="endHourSelect"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="intervalSelect">Slot Interval</label>
+            <select class="select" id="intervalSelect">
+              <option value="60">60 minutes (hourly)</option>
+              <option value="30">30 minutes (half-hourly)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="saveHoursBtn" type="button">Apply Timetable Hours</button>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title mb-8">Reminders &amp; Live AI Tips</h2>
+          <div class="field">
+            <label class="check-label" style="cursor:pointer;">
+              <input type="checkbox" id="notifToggle" />
+              <span>Enable browser reminder notifications</span>
+            </label>
+            <div class="field-hint">Works while this app tab is open. Notifications require browser permission.</div>
+          </div>
+          <div class="field">
+            <label for="notifLeadSelect">Remind me</label>
+            <select class="select" id="notifLeadSelect">
+              <option value="0">At block start time</option>
+              <option value="5">5 minutes before</option>
+              <option value="10">10 minutes before</option>
+              <option value="15">15 minutes before</option>
+            </select>
+          </div>
+          <div class="field mt-12">
+            <label for="geminiKeyInput">Optional Free Gemini API Key</label>
+            <input class="input" id="geminiKeyInput" type="password" placeholder="Paste your free Gemini API key (optional)" autocomplete="off" />
+            <div class="field-hint">Stored only in this browser. If left blank or offline, Cadence uses its built-in tips engine.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="savePrefsBtn" type="button">Save Preferences</button>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title mb-8">Backup &amp; Data</h2>
+          <p class="card-sub mb-8">Everything is stored locally on your device for privacy and offline use.</p>
+          <div class="flex-row mb-8">
+            <button class="btn btn-secondary btn-sm" id="exportDataBtn" type="button">Export Backup (.json)</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              Import Backup (.json)
+              <input type="file" id="importDataInput" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+          <div class="flex-row mt-12">
+            <button class="btn btn-secondary btn-sm" id="reopenWizardBtn" type="button">Re-run Setup Wizard</button>
+            <button class="btn btn-danger btn-sm" id="resetDataBtn" type="button">Reset All Data</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: BLOCK DETAIL / EDIT (UP TO 5 TASKS) -->
+  <div class="modal-backdrop" id="blockModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="blockModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="blockModalTitle">Edit Block</h3>
+          <p class="modal-sub" id="blockModalSub">Monday · 09:00</p>
+        </div>
+        <button class="icon-btn" id="closeBlockModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="blockTitleInput">Block Name</label>
+        <input class="input" id="blockTitleInput" type="text" placeholder="e.g., Study, Workout, Deep Work" />
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="blockDaySelect">Day</label>
+          <select class="select" id="blockDaySelect"></select>
+        </div>
+        <div class="field">
+          <label for="blockTimeSelect">Time Slot</label>
+          <select class="select" id="blockTimeSelect"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Accent Dot</label>
+        <div class="swatch-row" id="blockColorSwatches"></div>
+      </div>
+
+      <div class="field">
+        <label>Status for Today</label>
+        <div class="flex-row">
+          <button class="btn btn-secondary btn-sm" data-status-opt="pending" type="button">Pending</button>
+          <button class="btn btn-secondary btn-sm" data-status-opt="done" type="button">Completed</button>
+          <button class="btn btn-secondary btn-sm" data-status-opt="missed" type="button">Missed</button>
+          <button class="btn btn-warning btn-sm hidden" id="rescheduleSingleBtn" type="button">Auto-Reschedule</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flex-row" style="justify-content:space-between; margin-bottom:6px;">
+          <label style="margin:0;">Tasks Inside This Block (max 5)</label>
+          <button class="btn btn-ghost btn-sm" id="addSubtaskRowBtn" type="button">+ Add Task</button>
+        </div>
+        <div id="subtaskEditorList"></div>
+      </div>
+
+      <div class="field">
+        <label>Also copy this block to other days (optional)</label>
+        <div class="day-chips" id="copyDaysChips"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-danger btn-sm hidden" id="deleteBlockBtn" type="button">Delete Block</button>
+        <div class="flex-row" style="margin-left:auto;">
+          <button class="btn btn-secondary" id="cancelBlockModalBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" id="saveBlockBtn" type="button">Save Block</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT GOAL -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="goalModalTitle">Long-Term Goal</h3>
+          <p class="modal-sub">Shown at the top every time you open Cadence.</p>
+        </div>
+        <button class="icon-btn" id="closeGoalModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="field">
+        <label for="goalInput">Your Long-Term Goal</label>
+        <input class="input" id="goalInput" type="text" placeholder="e.g., Crack JEE with a top rank, Run a half-marathon, Launch my app" />
+      </div>
+      <div class="field">
+        <label for="goalNoteInput">Why this matters to you (optional)</label>
+        <textarea class="textarea" id="goalNoteInput" placeholder="A short reminder of why you started..."></textarea>
+      </div>
+      <div class="field">
+        <label for="goalDescInput">About You / Self-Description</label>
+        <textarea class="textarea" id="goalDescInput" placeholder="Strengths, weaknesses, best time of day to focus, habits you want to build..."></textarea>
+      </div>
+      <div class="modal-foot">
+        <div class="flex-row" style="margin-left:auto;">
+          <button class="btn btn-secondary" id="cancelGoalModalBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" id="saveGoalModalBtn" type="button">Save Goal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ONBOARDING WIZARD -->
+  <div class="modal-backdrop" id="wizardModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+      <div class="wizard-steps" id="wizardStepBars"></div>
+      <div id="wizardBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="wizardSkipBtn" type="button">Skip Setup</button>
+        <div class="flex-row">
+          <button class="btn btn-secondary hidden" id="wizardBackBtn" type="button">Back</button>
+          <button class="btn btn-primary" id="wizardNextBtn" type="button">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DESCRIBE ROUTINE TO TIMETABLE -->
+  <div class="modal-backdrop" id="routineTextModal">
+    <div class="modal" style="max-width:560px;" role="dialog" aria-modal="true" aria-labelledby="routineTextModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="routineTextModalTitle">Describe Your Routine</h3>
+          <p class="modal-sub">Write your schedule in words and preview it before adding to your timetable.</p>
+        </div>
+        <button class="icon-btn" id="closeRoutineTextBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="routineTextInput">Your Routine</label>
+        <textarea class="textarea" id="routineTextInput" style="min-height:110px;" placeholder="Examples:&#10;Mon-Fri 7:00 AM Study: Physics, Math, Revision&#10;Daily 6:00 PM Workout: Pushups, Stretch, Walk&#10;Sat-Sun 10:30 AM Project: Build UI, Review notes"></textarea>
+        <div class="field-hint">Works offline for structured lines like "Mon-Fri 7am Study: Task 1, Task 2". With a free Gemini API key in Settings, you can also write full natural paragraphs.</div>
+      </div>
+
+      <div class="flex-row mb-8">
+        <button class="btn btn-secondary btn-sm" id="parseRoutineOfflineBtn" type="button">Convert (Offline)</button>
+        <button class="btn btn-primary btn-sm" id="parseRoutineAiBtn" type="button">Convert with AI</button>
+      </div>
+
+      <div class="field">
+        <label class="check-label" style="cursor:pointer;">
+          <input type="checkbox" id="routineReplaceToggle" />
+          <span>Replace existing timetable blocks (unchecked merges with current blocks)</span>
+        </label>
+      </div>
+
+      <div id="routinePreviewWrap" class="hidden" style="margin-top:12px;">
+        <label style="display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;" id="routinePreviewTitle">Preview</label>
+        <div id="routinePreviewList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <div class="modal-foot">
+        <div class="flex-row" style="margin-left:auto;">
+          <button class="btn btn-secondary" id="cancelRoutineTextBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" id="applyRoutineBtn" type="button" disabled>Apply to Timetable</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM RESET -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" style="max-width:400px;" role="dialog" aria-modal="true">
+      <h3 class="modal-title mb-8">Reset all data?</h3>
+      <p class="card-sub">This permanently clears your goal, timetable blocks, daily tasks, and history from this device. Consider exporting a backup first.</p>
+      <div class="modal-foot">
+        <div class="flex-row" style="margin-left:auto;">
+          <button class="btn btn-secondary" id="cancelConfirmBtn" type="button">Cancel</button>
+          <button class="btn btn-danger" id="confirmResetBtn" type="button">Reset Everything</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'cadence_app_v1';
+      const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const DAY_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const SWATCH_COLORS = ['#18181b', '#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+
+      // Offline tips knowledge base tailored to user goal/description/routine patterns
+      const OFFLINE_TIPS = [
+        { tags: ['general'], cat: 'Consistency', title: 'Make the start impossibly small', body: 'When resistance hits, commit to just 2 minutes of the task. Starting is the hardest step—once momentum begins, continuing feels natural.' },
+        { tags: ['study', 'exam', 'physics', 'math', 'learn', 'read'], cat: 'Deep Learning', title: 'Active recall over passive reading', body: 'Close the notes after a section and write down the 3 core ideas from memory. Testing yourself builds much stronger retention than re-reading.' },
+        { tags: ['study', 'exam', 'focus', 'procrastin'], cat: 'Focus', title: 'Single-block rule with a visible timer', body: 'Keep only one sub-task visible during a study block and silence phone notifications until the block ends. Leave a 5-minute buffer before switching topics.' },
+        { tags: ['missed', 'general'], cat: 'Recovery', title: 'Never miss twice', body: 'A missed slot is normal; letting it turn into a missed day is what breaks momentum. Reschedule even a compressed 15-minute version to keep the chain alive.' },
+        { tags: ['fitness', 'workout', 'run', 'gym', 'health', 'walk'], cat: 'Energy & Health', title: 'Prepare your environment the night before', body: 'Set out shoes, water, or gear before sleeping. Removing 30 seconds of friction makes morning movement automatic.' },
+        { tags: ['sleep', 'tired', 'energy', 'morning'], cat: 'Energy Management', title: 'Match hard blocks to peak alertness', body: 'Place your highest-cognitive task inside your sharpest 90-minute window and move routine admin tasks to your afternoon dip.' },
+        { tags: ['build', 'code', 'project', 'app', 'work', 'career'], cat: 'Momentum', title: 'Define done before you begin', body: 'Write each sub-task as a concrete verb and finish line (e.g., "Finish login layout" instead of "Work on app"). Clear finishes prevent endless tinkering.' },
+        { tags: ['distract', 'phone', 'scroll', 'social'], cat: 'Environment', title: 'Add friction to distractions', body: 'Move your phone to another room or out of reach during timetable blocks. Relying on environment design beats relying on willpower.' },
+        { tags: ['streak', 'general'], cat: 'Self-Improvement', title: 'Audit one pattern every Sunday', body: 'Look at which timetable slot you miss most often. If a block keeps slipping, move it rather than forcing a time that fights your natural schedule.' },
+        { tags: ['general', 'goal'], cat: 'Goal Alignment', title: 'Tie daily blocks back to the outcome', body: 'Before opening a block, glance at your long-term goal at the top. Connecting today’s small rep to the bigger picture restores purpose fast.' },
+        { tags: ['write', 'journal', 'plan', 'habit'], cat: 'Clarity', title: 'Keep a 1-line shutdown note', body: 'End the day by writing the single most important block for tomorrow. Waking up with a decision already made saves morning willpower.' },
+        { tags: ['missed', 'focus'], cat: 'Self-Compassion', title: 'Shrink the scope, keep the slot', body: 'If you are falling behind, keep the scheduled block on your calendar and cut the sub-tasks down to the single highest-leverage one.' }
+      ];
+
+      function defaultState() {
+        return {
+          onboarded: false,
+          theme: 'light',
+          profile: {
+            name: '',
+            goal: '',
+            goalNote: '',
+            description: ''
+          },
+          settings: {
+            startHour: 6,
+            endHour: 22,
+            interval: 60,
+            notificationsEnabled: false,
+            notifyMinutesBefore: 5,
+            geminiApiKey: ''
+          },
+          blocks: {}, // key: `${dayIndex}_${timeKey}`
+          dailyTasks: [], // { id, text, done, date }
+          history: {}, // { 'YYYY-MM-DD': { done, total } }
+          coach: {
+            tipCursor: 0,
+            lastAiTip: null,
+            savedTips: [] // { id, text, category }
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            profile: { ...base.profile, ...(parsed.profile || {}) },
+            settings: { ...base.settings, ...(parsed.settings || {}) },
+            blocks: parsed.blocks || {},
+            dailyTasks: Array.isArray(parsed.dailyTasks) ? parsed.dailyTasks : [],
+            history: parsed.history || {},
+            coach: { ...base.coach, ...(parsed.coach || {}) }
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let activeTab = 'today';
+      let editingKey = null;
+      let draftSubtasks = [];
+      let draftColor = SWATCH_COLORS[0];
+      let draftStatus = 'pending';
+      let draftCopyDays = new Set();
+      let wizardStep = 0;
+      let notifiedKeys = new Set();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors safely
+        }
+      }
+
+      function uid() {
+        return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      }
+
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function getDateOffsetKey(offset) {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getTodayDayIndex() {
+        // Convert JS Sunday=0..Saturday=6 to Monday=0..Sunday=6
+        return (new Date().getDay() + 6) % 7;
+      }
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+
+      function formatTimeLabel(timeKey) {
+        const [h, m] = timeKey.split(':').map(Number);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 || 12;
+        return m === 0 ? `${h12}:00 ${ampm}` : `${h12}:${pad(m)} ${ampm}`;
+      }
+
+      function formatHourOption(h) {
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 || 12;
+        return `${h12}:00 ${ampm}`;
+      }
+
+      function getTimeSlots() {
+        const slots = [];
+        const start = Number(state.settings.startHour) || 6;
+        const end = Math.max(start + 1, Number(state.settings.endHour) || 22);
+        const step = Number(state.settings.interval) === 30 ? 30 : 60;
+        for (let total = start * 60; total < end * 60; total += step) {
+          const h = Math.floor(total / 60);
+          const m = total % 60;
+          slots.push(`${pad(h)}:${pad(m)}`);
+        }
+        return slots;
+      }
+
+      function getCurrentMinutes() {
+        const now = new Date();
+        return now.getHours() * 60 + now.getMinutes();
+      }
+
+      function timeKeyToMinutes(timeKey) {
+        const [h, m] = timeKey.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function isBlockVisibleOnDay(block, dayIdx) {
+        if (!block) return false;
+        if (block.rescheduledDate) {
+          return block.rescheduledDate === getTodayKey() && dayIdx === getTodayDayIndex();
+        }
+        return true;
+      }
+
+      function getBlockStatus(block, dateKey) {
+        if (!block) return 'pending';
+        if (block.statusByDate && block.statusByDate[dateKey]) {
+          return block.statusByDate[dateKey];
+        }
+        // Auto-infer done if all subtasks exist and are checked
+        if (block.tasks && block.tasks.length > 0) {
+          const allDone = block.tasks.every(t => t.doneByDate && t.doneByDate[dateKey]);
+          if (allDone) return 'done';
+        }
+        return 'pending';
+      }
+
+      function getEffectiveMissedToday() {
+        const todayIdx = getTodayDayIndex();
+        const todayKey = getTodayKey();
+        const nowMins = getCurrentMinutes();
+        const step = Number(state.settings.interval) === 30 ? 30 : 60;
+        const missed = [];
+
+        Object.entries(state.blocks).forEach(([key, block]) => {
+          const [dStr, timeKey] = key.split('_');
+          if (Number(dStr) !== todayIdx) return;
+          if (!isBlockVisibleOnDay(block, todayIdx)) return;
+          const status = getBlockStatus(block, todayKey);
+          if (status === 'done') return;
+          const endMins = timeKeyToMinutes(timeKey) + step;
+          if (status === 'missed' || (endMins <= nowMins && !block.rescheduledDate)) {
+            missed.push({ key, timeKey, block });
+          }
+        });
+        return missed.sort((a, b) => timeKeyToMinutes(a.timeKey) - timeKeyToMinutes(b.timeKey));
+      }
+
+      function computeTodayStats() {
+        const todayIdx = getTodayDayIndex();
+        const todayKey = getTodayKey();
+        let done = 0;
+        let total = 0;
+
+        Object.entries(state.blocks).forEach(([key, block]) => {
+          const [dStr] = key.split('_');
+          if (Number(dStr) !== todayIdx || !isBlockVisibleOnDay(block, todayIdx)) return;
+          if (block.tasks && block.tasks.length > 0) {
+            total += block.tasks.length;
+            done += block.tasks.filter(t => t.doneByDate && t.doneByDate[todayKey]).length;
+          } else {
+            total += 1;
+            if (getBlockStatus(block, todayKey) === 'done') done += 1;
+          }
+        });
+
+        const todaysDaily = state.dailyTasks.filter(t => t.date === todayKey);
+        total += todaysDaily.length;
+        done += todaysDaily.filter(t => t.done).length;
+
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        state.history[todayKey] = { done, total };
+        return { done, total, pct };
+      }
+
+      function computeStreak() {
+        let streak = 0;
+        for (let i = 0; i < 365; i++) {
+          const k = getDateOffsetKey(-i);
+          const rec = state.history[k];
+          if (rec && rec.total > 0 && (rec.done / rec.total) >= 0.7) {
+            streak++;
+          } else if (i === 0) {
+            // Today might still be in progress; don't break yesterday's streak yet
+            continue;
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function toast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* Theme */
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'light');
+        const icon = document.getElementById('themeIcon');
+        if (state.theme === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+        } else {
+          icon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+        }
+      }
+
+      /* Auto-Reschedule Missed Blocks */
+      function rescheduleBlocks(items) {
+        if (!items.length) return 0;
+        const todayIdx = getTodayDayIndex();
+        const todayKey = getTodayKey();
+        const slots = getTimeSlots();
+        const nowMins = getCurrentMinutes();
+        const step = Number(state.settings.interval) === 30 ? 30 : 60;
+
+        // Find free future slots today
+        const getFreeSlots = (dayIdx, minStartMins) => {
+          return slots.filter(sk => {
+            if (timeKeyToMinutes(sk) + step <= minStartMins) return false;
+            const k = `${dayIdx}_${sk}`;
+            const existing = state.blocks[k];
+            if (!existing) return true;
+            return !isBlockVisibleOnDay(existing, dayIdx);
+          });
+        };
+
+        let movedToday = 0;
+        let movedTomorrow = 0;
+
+        items.forEach(({ key, timeKey, block }) => {
+          const incompleteTasks = (block.tasks || []).filter(t => !(t.doneByDate && t.doneByDate[todayKey]));
+          const freeToday = getFreeSlots(todayIdx, nowMins);
+
+          if (freeToday.length > 0) {
+            const targetSlot = freeToday[0];
+            const targetKey = `${todayIdx}_${targetSlot}`;
+            state.blocks[targetKey] = {
+              id: uid(),
+              title: block.title,
+              color: block.color || '#d97706',
+              tasks: incompleteTasks.map(t => ({ id: uid(), text: t.text, doneByDate: {} })),
+              statusByDate: { [todayKey]: 'pending' },
+              rescheduledFrom: timeKey,
+              rescheduledDate: todayKey
+            };
+            // Mark original block as handled/rescheduled so it doesn't loop
+            if (!block.statusByDate) block.statusByDate = {};
+            block.statusByDate[todayKey] = 'done';
+            if (block.rescheduledDate) delete state.blocks[key];
+            movedToday++;
+          } else {
+            // Try tomorrow
+            const tomIdx = (todayIdx + 1) % 7;
+            const freeTom = getFreeSlots(tomIdx, -1);
+            if (freeTom.length > 0) {
+              const targetSlot = freeTom[0];
+              const targetKey = `${tomIdx}_${targetSlot}`;
+              state.blocks[targetKey] = {
+                id: uid(),
+                title: block.title + ' (Catch-up)',
+                color: block.color || '#d97706',
+                tasks: incompleteTasks.map(t => ({ id: uid(), text: t.text, doneByDate: {} })),
+                statusByDate: {}
+              };
+              if (!block.statusByDate) block.statusByDate = {};
+              block.statusByDate[todayKey] = 'done';
+              movedTomorrow++;
+            }
+          }
+        });
+
+        saveState();
+        renderAll();
+        if (movedToday > 0 && movedTomorrow === 0) {
+          toast(`Rescheduled ${movedToday} missed block${movedToday > 1 ? 's' : ''} into free slots today.`);
+        } else if (movedTomorrow > 0) {
+          toast(`Moved ${movedToday} to today and ${movedTomorrow} to tomorrow's free slots.`);
+        } else {
+          toast('No free slots left today or tomorrow. Adjust your timetable hours in Settings.');
+        }
+        return movedToday + movedTomorrow;
+      }
+
+      /* Render Functions */
+      function renderHeaderAndGoal() {
+        const d = new Date();
+        document.getElementById('todayDateLabel').textContent = d.toLocaleDateString(undefined, {
+          weekday: 'long', month: 'short', day: 'numeric'
+        });
+
+        const goalEl = document.getElementById('goalDisplayText');
+        const metaEl = document.getElementById('goalDisplayMeta');
+        if (state.profile.goal && state.profile.goal.trim()) {
+          goalEl.textContent = state.profile.goal.trim();
+          goalEl.classList.remove('goal-empty');
+        } else {
+          goalEl.textContent = 'Set your long-term goal to keep it front and center.';
+          goalEl.classList.add('goal-empty');
+        }
+
+        const parts = [];
+        if (state.profile.name) parts.push(`For ${state.profile.name}`);
+        if (state.profile.goalNote) parts.push(state.profile.goalNote);
+        metaEl.textContent = parts.join(' · ');
+
+        const stats = computeTodayStats();
+        document.getElementById('progressSummary').textContent =
+          stats.total === 0
+            ? 'No tasks scheduled yet for today — add a block or daily task below.'
+            : `Today's progress: ${stats.done} of ${stats.total} completed`;
+        document.getElementById('progressPct').textContent = `${stats.pct}%`;
+        const fill = document.getElementById('progressFill');
+        fill.style.width = `${stats.pct}%`;
+        fill.classList.toggle('complete', stats.pct === 100 && stats.total > 0);
+
+        document.getElementById('streakCount').textContent = computeStreak();
+
+        const missed = getEffectiveMissedToday();
+        const badge = document.getElementById('missedTabBadge');
+        const banner = document.getElementById('missedBanner');
+        if (missed.length > 0) {
+          badge.textContent = `${missed.length} missed`;
+          badge.classList.remove('hidden');
+          banner.classList.remove('hidden');
+          document.getElementById('missedBannerTitle').textContent =
+            `${missed.length} missed block${missed.length > 1 ? 's' : ''} ready to compensate`;
+          document.getElementById('missedBannerDesc').textContent =
+            missed.map(m => `${m.block.title} (${formatTimeLabel(m.timeKey)})`).join(', ') + ' — click to move into free slots today.';
+        } else {
+          badge.classList.add('hidden');
+          banner.classList.add('hidden');
+        }
+      }
+
+      function renderTodayView() {
+        const todayIdx = getTodayDayIndex();
+        const todayKey = getTodayKey();
+        const listEl = document.getElementById('todayBlocksList');
+
+        const blocks = Object.entries(state.blocks)
+          .filter(([key, block]) => Number(key.split('_')[0]) === todayIdx && isBlockVisibleOnDay(block, todayIdx))
+          .map(([key, block]) => ({ key, timeKey: key.split('_')[1], block }))
+          .sort((a, b) => timeKeyToMinutes(a.timeKey) - timeKeyToMinutes(b.timeKey));
+
+        if (blocks.length === 0) {
+          listEl.innerHTML = `<div class="empty-state"><p>No timetable blocks scheduled for ${DAY_FULL[todayIdx]} yet.</p><button class="btn btn-secondary btn-sm" type="button" id="emptyAddBlockBtn">+ Add Today's First Block</button></div>`;
+          const eb = document.getElementById('emptyAddBlockBtn');
+          if (eb) eb.addEventListener('click', () => openBlockModal(`${todayIdx}_${getTimeSlots()[0]}`));
+        } else {
+          listEl.innerHTML = blocks.map(({ key, timeKey, block }) => {
+            const status = getBlockStatus(block, todayKey);
+            const tasks = block.tasks || [];
+            const doneCount = tasks.filter(t => t.doneByDate && t.doneByDate[todayKey]).length;
+            const statusBadge = block.rescheduledFrom
+              ? `<span class="badge badge-resched">Moved from ${formatTimeLabel(block.rescheduledFrom)}</span>`
+              : status === 'done'
+                ? `<span class="badge badge-done">Done</span>`
+                : status === 'missed'
+                  ? `<span class="badge badge-missed">Missed</span>`
+                  : `<span class="badge">${tasks.length ? `${doneCount}/${tasks.length}` : 'Open'}</span>`;
+
+            const subtasksHtml = tasks.length
+              ? `<div class="today-subtasks">${tasks.map(t => {
+                  const checked = !!(t.doneByDate && t.doneByDate[todayKey]);
+                  return `<div class="check-row">
+                    <label class="check-label">
+                      <input type="checkbox" data-block-key="${escapeHtml(key)}" data-task-id="${escapeHtml(t.id)}" ${checked ? 'checked' : ''} />
+                      <span class="check-text ${checked ? 'done' : ''}">${escapeHtml(t.text)}</span>
+                    </label>
+                  </div>`;
+                }).join('')}</div>`
+              : '';
+
+            return `<div class="today-block status-${status}">
+              <div class="today-block-head" data-open-block="${escapeHtml(key)}">
+                <div class="today-block-left">
+                  <span class="time-chip">${formatTimeLabel(timeKey)}</span>
+                  <span class="color-dot" style="background:${escapeHtml(block.color || '#18181b')}"></span>
+                  <span class="today-block-title">${escapeHtml(block.title)}</span>
+                </div>
+                <div class="flex-row">${statusBadge}</div>
+              </div>
+              ${subtasksHtml}
+            </div>`;
+          }).join('');
+
+          listEl.querySelectorAll('[data-open-block]').forEach(el => {
+            el.addEventListener('click', () => openBlockModal(el.dataset.openBlock));
+          });
+          listEl.querySelectorAll('input[data-task-id]').forEach(chk => {
+            chk.addEventListener('change', (e) => {
+              const bKey = e.target.dataset.blockKey;
+              const tId = e.target.dataset.taskId;
+              const b = state.blocks[bKey];
+              if (!b) return;
+              const task = (b.tasks || []).find(t => t.id === tId);
+              if (!task) return;
+              if (!task.doneByDate) task.doneByDate = {};
+              task.doneByDate[todayKey] = e.target.checked;
+              const allDone = b.tasks.every(t => t.doneByDate && t.doneByDate[todayKey]);
+              if (!b.statusByDate) b.statusByDate = {};
+              if (allDone) b.statusByDate[todayKey] = 'done';
+              else if (b.statusByDate[todayKey] === 'done') b.statusByDate[todayKey] = 'pending';
+              saveState();
+              renderAll();
+            });
+          });
+        }
+
+        // Daily tasks
+        const dtList = document.getElementById('dailyTasksList');
+        const todaysDaily = state.dailyTasks.filter(t => t.date === todayKey);
+        if (todaysDaily.length === 0) {
+          dtList.innerHTML = `<div class="empty-state"><p>No daily tasks yet. Add small flexible goals for today above.</p></div>`;
+        } else {
+          dtList.innerHTML = todaysDaily.map(t => `
+            <div class="check-row" style="border:1px solid var(--border); padding:9px 10px;">
+              <label class="check-label">
+                <input type="checkbox" data-daily-id="${escapeHtml(t.id)}" ${t.done ? 'checked' : ''} />
+                <span class="check-text ${t.done ? 'done' : ''}">${escapeHtml(t.text)}</span>
+              </label>
+              <button class="btn btn-ghost btn-sm" type="button" data-del-daily="${escapeHtml(t.id)}" title="Delete task">✕</button>
+            </div>
+          `).join('');
+
+          dtList.querySelectorAll('input[data-daily-id]').forEach(chk => {
+            chk.addEventListener('change', (e) => {
+              const item = state.dailyTasks.find(t => t.id === e.target.dataset.dailyId);
+              if (item) {
+                item.done = e.target.checked;
+                saveState();
+                renderAll();
+              }
+            });
+          });
+          dtList.querySelectorAll('button[data-del-daily]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.dailyTasks = state.dailyTasks.filter(t => t.id !== btn.dataset.delDaily);
+              saveState();
+              renderAll();
+            });
+          });
+        }
+      }
+
+      function renderTimetable() {
+        const thead = document.getElementById('timetableHead');
+        const tbody = document.getElementById('timetableBody');
+        const todayIdx = getTodayDayIndex();
+        const todayKey = getTodayKey();
+        const slots = getTimeSlots();
+        const nowMins = getCurrentMinutes();
+        const step = Number(state.settings.interval) === 30 ? 30 : 60;
+
+        thead.innerHTML = `<tr>
+          <th class="time-col">Time</th>
+          ${DAYS.map((d, i) => `<th class="${i === todayIdx ? 'is-today' : ''}">${d}</th>`).join('')}
+        </tr>`;
+
+        tbody.innerHTML = slots.map(sk => {
+          const slotStart = timeKeyToMinutes(sk);
+          const isCurrentWindow = nowMins >= slotStart && nowMins < slotStart + step;
+          const cells = DAYS.map((_, dIdx) => {
+            const key = `${dIdx}_${sk}`;
+            const block = state.blocks[key];
+            const visible = isBlockVisibleOnDay(block, dIdx);
+            const tdClasses = [];
+            if (dIdx === todayIdx) tdClasses.push('is-today-col');
+            if (dIdx === todayIdx && isCurrentWindow) tdClasses.push('is-now-cell');
+
+            if (!visible) {
+              return `<td class="${tdClasses.join(' ')}">
+                <button class="tt-slot empty" type="button" data-cell-key="${key}">+</button>
+              </td>`;
+            }
+
+            const status = dIdx === todayIdx ? getBlockStatus(block, todayKey) : 'pending';
+            const cls = ['tt-slot', 'filled'];
+            if (block.rescheduledDate === todayKey) cls.push('resched');
+            else if (status === 'done') cls.push('done');
+            else if (status === 'missed') cls.push('missed');
+
+            const tasks = block.tasks || [];
+            const doneCount = dIdx === todayIdx ? tasks.filter(t => t.doneByDate && t.doneByDate[todayKey]).length : 0;
+            const metaText = tasks.length
+              ? (dIdx === todayIdx ? `${doneCount}/${tasks.length} tasks` : `${tasks.length} task${tasks.length > 1 ? 's' : ''}`)
+              : 'Tap to add tasks';
+
+            return `<td class="${tdClasses.join(' ')}">
+              <button class="${cls.join(' ')}" type="button" data-cell-key="${key}">
+                <div class="tt-slot-title">
+                  <span class="color-dot" style="background:${escapeHtml(block.color || '#18181b')}"></span>
+                  <span>${escapeHtml(block.title)}</span>
+                </div>
+                <div class="tt-slot-meta">
+                  <span>${metaText}</span>
+                  ${block.rescheduledFrom ? '<span>Moved</span>' : ''}
+                </div>
+              </button>
+            </td>`;
+          }).join('');
+
+          return `<tr>
+            <td class="time-cell">${formatTimeLabel(sk)}</td>
+            ${cells}
+          </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('[data-cell-key]').forEach(btn => {
+          btn.addEventListener('click', () => openBlockModal(btn.dataset.cellKey));
+        });
+      }
+
+      /* Self-Improvement Tips Engine */
+      function getRankedOfflineTips() {
+        const corpus = `${state.profile.goal} ${state.profile.goalNote} ${state.profile.description}`.toLowerCase();
+        const missedCount = getEffectiveMissedToday().length;
+        const streak = computeStreak();
+
+        return OFFLINE_TIPS.map((tip, idx) => {
+          let score = 0;
+          tip.tags.forEach(tag => {
+            if (tag === 'general') score += 1;
+            else if (tag === 'missed' && missedCount > 0) score += 5;
+            else if (tag === 'streak' && streak >= 2) score += 3;
+            else if (corpus.includes(tag)) score += 4;
+          });
+          return { ...tip, score, idx };
+        }).sort((a, b) => b.score - a.score || a.idx - b.idx);
+      }
+
+      function renderCoachView() {
+        document.getElementById('coachSelfDescInput').value = state.profile.description || '';
+        const modeSub = document.getElementById('coachModeSub');
+        modeSub.textContent = state.settings.geminiApiKey
+          ? 'Live AI tips ready via your Gemini API key, with offline fallback.'
+          : 'Using offline built-in tips engine. Add an optional free Gemini API key in Settings for live AI tips.';
+
+        if (state.coach.lastAiTip) {
+          document.getElementById('activeTipCategory').textContent = state.coach.lastAiTip.category || 'Live AI Tip';
+          document.getElementById('activeTipTitle').textContent = state.coach.lastAiTip.title || 'Actionable Next Step';
+          document.getElementById('activeTipBody').textContent = state.coach.lastAiTip.body || '';
+        } else {
+          const ranked = getRankedOfflineTips();
+          const tip = ranked[state.coach.tipCursor % ranked.length];
+          document.getElementById('activeTipCategory').textContent = `${tip.cat} · Offline Engine`;
+          document.getElementById('activeTipTitle').textContent = tip.title;
+          document.getElementById('activeTipBody').textContent = tip.body;
+        }
+
+        const savedWrap = document.getElementById('savedTipsList');
+        const saved = state.coach.savedTips || [];
+        if (saved.length === 0) {
+          savedWrap.innerHTML = `<div class="empty-state"><p>No saved tips or mantras yet.</p></div>`;
+        } else {
+          savedWrap.innerHTML = saved.map(s => `
+            <div class="saved-tip-item">
+              <div>
+                <div class="tip-category" style="margin-bottom:2px;">${escapeHtml(s.category || 'Saved Note')}</div>
+                <p>${escapeHtml(s.text)}</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" data-del-tip="${escapeHtml(s.id)}">✕</button>
+            </div>
+          `).join('');
+          savedWrap.querySelectorAll('[data-del-tip]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.coach.savedTips = state.coach.savedTips.filter(t => t.id !== btn.dataset.delTip);
+              saveState();
+              renderCoachView();
+            });
+          });
+        }
+      }
+
+      async function fetchLiveAiTip() {
+        const key = (state.settings.geminiApiKey || '').trim();
+        if (!key) {
+          toast('Add your optional free Gemini API key in Settings first — showing offline tip instead.');
+          state.coach.lastAiTip = null;
+          state.coach.tipCursor++;
+          saveState();
+          renderCoachView();
+          return;
+        }
+
+        const btn = document.getElementById('generateAiTipBtn');
+        btn.disabled = true;
+        btn.textContent = 'Thinking...';
+
+        const stats = computeTodayStats();
+        const missed = getEffectiveMissedToday().map(m => m.block.title).join(', ') || 'none';
+        const promptText = `You are a concise, calm self-improvement coach. Give ONE practical, encouraging, specific tip in 2-3 sentences tailored to this user.\nLong-term goal: ${state.profile.goal || 'Not specified'}\nSelf-description: ${state.profile.description || 'Not specified'}\nToday's progress: ${stats.done}/${stats.total} tasks completed (${stats.pct}%), missed blocks: ${missed}, streak: ${computeStreak()} days.\nRespond in plain JSON with keys "category", "title", and "body".`;
+
+        try {
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { temperature: 0.7 }
+              })
+            }
+          );
+          if (!resp.ok) throw new Error('API request failed');
+          const data = await resp.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          let tipObj;
+          if (jsonMatch) {
+            tipObj = JSON.parse(jsonMatch[0]);
+          } else {
+            tipObj = { category: 'Live AI Tip', title: 'Personalized Coaching', body: rawText.trim() };
+          }
+          if (!tipObj.body) throw new Error('Empty tip');
+          state.coach.lastAiTip = {
+            category: tipObj.category || 'Live AI Tip',
+            title: tipObj.title || 'Next Step',
+            body: tipObj.body
+          };
+          saveState();
+          renderCoachView();
+          toast('Fresh AI tip generated.');
+        } catch (err) {
+          state.coach.lastAiTip = null;
+          state.coach.tipCursor++;
+          saveState();
+          renderCoachView();
+          toast('Could not reach Gemini API right now — showing offline tailored tip.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Live AI Tip';
+        }
+      }
+
+      /* Settings View */
+      function renderSettingsView() {
+        const startSel = document.getElementById('startHourSelect');
+        const endSel = document.getElementById('endHourSelect');
+        startSel.innerHTML = Array.from({ length: 23 }, (_, h) => `<option value="${h}">${formatHourOption(h)}</option>`).join('');
+        endSel.innerHTML = Array.from({ length: 23 }, (_, i) => i + 1).map(h => `<option value="${h}">${formatHourOption(h)}</option>`).join('');
+        startSel.value = String(state.settings.startHour);
+        endSel.value = String(state.settings.endHour);
+        document.getElementById('intervalSelect').value = String(state.settings.interval);
+        document.getElementById('notifToggle').checked = !!state.settings.notificationsEnabled;
+        document.getElementById('notifLeadSelect').value = String(state.settings.notifyMinutesBefore || 5);
+        document.getElementById('geminiKeyInput').value = state.settings.geminiApiKey || '';
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderHeaderAndGoal();
+        renderTodayView();
+        renderTimetable();
+        renderCoachView();
+        renderSettingsView();
+      }
+
+      /* Tab Switching */
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        document.querySelectorAll('.view').forEach(v => {
+          v.classList.toggle('active', v.id === `view-${tab}`);
+        });
+      }
+
+      /* Block Modal */
+      function openBlockModal(key) {
+        editingKey = key;
+        const [dStr, tStr] = key.split('_');
+        const dayIdx = Number(dStr);
+        const slots = getTimeSlots();
+        const existing = state.blocks[key];
+        const todayKey = getTodayKey();
+
+        document.getElementById('blockModalTitle').textContent = existing ? 'Edit Timetable Block' : 'Add Timetable Block';
+        document.getElementById('blockModalSub').textContent = `${DAY_FULL[dayIdx]} · ${formatTimeLabel(tStr)}`;
+        document.getElementById('blockTitleInput').value = existing ? existing.title : '';
+
+        const daySel = document.getElementById('blockDaySelect');
+        daySel.innerHTML = DAY_FULL.map((d, i) => `<option value="${i}">${d}</option>`).join('');
+        daySel.value = String(dayIdx);
+
+        const timeSel = document.getElementById('blockTimeSelect');
+        timeSel.innerHTML = slots.map(s => `<option value="${s}">${formatTimeLabel(s)}</option>`).join('');
+        timeSel.value = slots.includes(tStr) ? tStr : slots[0];
+
+        draftColor = existing?.color || SWATCH_COLORS[0];
+        draftStatus = existing ? getBlockStatus(existing, todayKey) : 'pending';
+        draftSubtasks = existing && Array.isArray(existing.tasks)
+          ? existing.tasks.slice(0, 5).map(t => ({ id: t.id, text: t.text, done: !!(t.doneByDate && t.doneByDate[todayKey]) }))
+          : [{ id: uid(), text: '', done: false }];
+        draftCopyDays = new Set();
+
+        document.getElementById('deleteBlockBtn').classList.toggle('hidden', !existing);
+        document.getElementById('rescheduleSingleBtn').classList.toggle('hidden', !existing || draftStatus === 'done');
+
+        renderBlockModalControls();
+        document.getElementById('blockModal').classList.add('open');
+      }
+
+      function renderBlockModalControls() {
+        // Color swatches
+        const swatchWrap = document.getElementById('blockColorSwatches');
+        swatchWrap.innerHTML = SWATCH_COLORS.map(c =>
+          `<button type="button" class="swatch ${c === draftColor ? 'selected' : ''}" style="background-color:${c}" data-color="${c}" aria-label="Color ${c}"></button>`
+        ).join('');
+        swatchWrap.querySelectorAll('.swatch').forEach(btn => {
+          btn.addEventListener('click', () => {
+            draftColor = btn.dataset.color;
+            renderBlockModalControls();
+          });
+        });
+
+        // Status buttons
+        document.querySelectorAll('[data-status-opt]').forEach(btn => {
+          const active = btn.dataset.statusOpt === draftStatus;
+          btn.className = active ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+        });
+
+        // Subtasks (max 5)
+        const subWrap = document.getElementById('subtaskEditorList');
+        subWrap.innerHTML = draftSubtasks.map((st, idx) => `
+          <div class="subtask-editor-row">
+            <input type="checkbox" data-st-done="${idx}" ${st.done ? 'checked' : ''} />
+            <input class="input" type="text" data-st-text="${idx}" value="${escapeHtml(st.text)}" placeholder="Task ${idx + 1} (e.g., Study Physics Ch. 2)" />
+            <button class="btn btn-ghost btn-sm" type="button" data-st-del="${idx}">✕</button>
+          </div>
+        `).join('');
+        document.getElementById('addSubtaskRowBtn').disabled = draftSubtasks.length >= 5;
+
+        subWrap.querySelectorAll('[data-st-done]').forEach(el => {
+          el.addEventListener('change', () => {
+            draftSubtasks[Number(el.dataset.stDone)].done = el.checked;
+          });
+        });
+        subWrap.querySelectorAll('[data-st-text]').forEach(el => {
+          el.addEventListener('input', () => {
+            draftSubtasks[Number(el.dataset.stText)].text = el.value;
+          });
+        });
+        subWrap.querySelectorAll('[data-st-del]').forEach(el => {
+          el.addEventListener('click', () => {
+            draftSubtasks.splice(Number(el.dataset.stDel), 1);
+            renderBlockModalControls();
+          });
+        });
+
+        // Copy to other days
+        const curDay = Number(document.getElementById('blockDaySelect').value);
+        const copyWrap = document.getElementById('copyDaysChips');
+        copyWrap.innerHTML = DAYS.map((d, i) => {
+          if (i === curDay) return '';
+          const sel = draftCopyDays.has(i);
+          return `<button type="button" class="day-chip ${sel ? 'selected' : ''}" data-copy-day="${i}">${d}</button>`;
+        }).join('');
+        copyWrap.querySelectorAll('[data-copy-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.copyDay);
+            if (draftCopyDays.has(idx)) draftCopyDays.delete(idx);
+            else draftCopyDays.add(idx);
+            renderBlockModalControls();
+          });
+        });
+      }
+
+      function closeBlockModal() {
+        document.getElementById('blockModal').classList.remove('open');
+        editingKey = null;
+      }
+
+      function saveBlockFromModal() {
+        const title = document.getElementById('blockTitleInput').value.trim();
+        if (!title) {
+          toast('Please enter a block name (e.g., Study, Workout).');
+          return;
+        }
+        const dayIdx = Number(document.getElementById('blockDaySelect').value);
+        const timeKey = document.getElementById('blockTimeSelect').value;
+        const newKey = `${dayIdx}_${timeKey}`;
+        const todayKey = getTodayKey();
+
+        const cleanedTasks = draftSubtasks
+          .filter(t => t.text && t.text.trim())
+          .slice(0, 5)
+          .map(t => ({
+            id: t.id || uid(),
+            text: t.text.trim(),
+            doneByDate: t.done ? { [todayKey]: true } : {}
+          }));
+
+        if (editingKey && editingKey !== newKey) {
+          delete state.blocks[editingKey];
+        }
+
+        state.blocks[newKey] = {
+          id: state.blocks[newKey]?.id || uid(),
+          title,
+          color: draftColor,
+          tasks: cleanedTasks,
+          statusByDate: { [todayKey]: draftStatus }
+        };
+
+        // Copy to selected extra days
+        draftCopyDays.forEach(dIdx => {
+          const ck = `${dIdx}_${timeKey}`;
+          state.blocks[ck] = {
+            id: uid(),
+            title,
+            color: draftColor,
+            tasks: cleanedTasks.map(t => ({ id: uid(), text: t.text, doneByDate: {} })),
+            statusByDate: {}
+          };
+        });
+
+        saveState();
+        closeBlockModal();
+        renderAll();
+        toast(draftCopyDays.size > 0 ? `Saved "${title}" across ${draftCopyDays.size + 1} days.` : `Saved "${title}".`);
+      }
+
+      /* Goal Modal */
+      function openGoalModal() {
+        document.getElementById('goalInput').value = state.profile.goal || '';
+        document.getElementById('goalNoteInput').value = state.profile.goalNote || '';
+        document.getElementById('goalDescInput').value = state.profile.description || '';
+        document.getElementById('goalModal').classList.add('open');
+      }
+      function closeGoalModal() {
+        document.getElementById('goalModal').classList.remove('open');
+      }
+
+      /* Onboarding Wizard */
+      function openWizard() {
+        wizardStep = 0;
+        renderWizard();
+        document.getElementById('wizardModal').classList.add('open');
+      }
+      function closeWizard() {
+        state.onboarded = true;
+        saveState();
+        document.getElementById('wizardModal').classList.remove('open');
+        renderAll();
+      }
+
+      function renderWizard() {
+        const bars = document.getElementById('wizardStepBars');
+        bars.innerHTML = [0, 1, 2].map(i => `<div class="wizard-step-bar ${i <= wizardStep ? 'done' : ''}"></div>`).join('');
+        document.getElementById('wizardBackBtn').classList.toggle('hidden', wizardStep === 0);
+        document.getElementById('wizardNextBtn').textContent = wizardStep === 2 ? 'Start Using Cadence' : 'Continue';
+
+        const body = document.getElementById('wizardBody');
+        if (wizardStep === 0) {
+          body.innerHTML = `
+            <h3 class="modal-title mb-8">Welcome to Cadence</h3>
+            <p class="card-sub mb-8">A calm, blank space built around your own routine. Start by setting your long-term goal — you'll see it every time you open the app.</p>
+            <div class="field">
+              <label for="wizName">Your Name (optional)</label>
+              <input class="input" id="wizName" type="text" value="${escapeHtml(state.profile.name)}" placeholder="How should Cadence greet you?" />
+            </div>
+            <div class="field">
+              <label for="wizGoal">Long-Term Goal</label>
+              <input class="input" id="wizGoal" type="text" value="${escapeHtml(state.profile.goal)}" placeholder="e.g., Master physics &amp; calculus, Run 10km, Ship my project" />
+            </div>
+            <div class="field">
+              <label for="wizDesc">Brief Description of You</label>
+              <textarea class="textarea" id="wizDesc" placeholder="e.g., I focus best in the morning, get distracted by my phone at night, and want steady consistency.">${escapeHtml(state.profile.description)}</textarea>
+            </div>
+          `;
+        } else if (wizardStep === 1) {
+          body.innerHTML = `
+            <h3 class="modal-title mb-8">Set Your Timetable Hours</h3>
+            <p class="card-sub mb-8">Choose the daily hours shown in your weekly timetable table. You can change these anytime in Settings.</p>
+            <div class="form-row">
+              <div class="field">
+                <label for="wizStart">Start Hour</label>
+                <select class="select" id="wizStart">${Array.from({ length: 23 }, (_, h) => `<option value="${h}" ${h === state.settings.startHour ? 'selected' : ''}>${formatHourOption(h)}</option>`).join('')}</select>
+              </div>
+              <div class="field">
+                <label for="wizEnd">End Hour</label>
+                <select class="select" id="wizEnd">${Array.from({ length: 23 }, (_, i) => i + 1).map(h => `<option value="${h}" ${h === state.settings.endHour ? 'selected' : ''}>${formatHourOption(h)}</option>`).join('')}</select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="wizInterval">Slot Interval</label>
+              <select class="select" id="wizInterval">
+                <option value="60" ${state.settings.interval === 60 ? 'selected' : ''}>60 minutes (hourly)</option>
+                <option value="30" ${state.settings.interval === 30 ? 'selected' : ''}>30 minutes (half-hourly)</option>
+              </select>
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <h3 class="modal-title mb-8">Tips &amp; Backup Ready</h3>
+            <p class="card-sub mb-8">Cadence works 100% offline with built-in self-improvement tips. Optionally, add a free Gemini API key for live AI tips tailored to your profile.</p>
+            <div class="field">
+              <label for="wizApiKey">Optional Free Gemini API Key</label>
+              <input class="input" id="wizApiKey" type="password" value="${escapeHtml(state.settings.geminiApiKey)}" placeholder="Leave blank to use offline tips" />
+              <div class="field-hint">Saved only on your device inside browser storage.</div>
+            </div>
+          `;
+        }
+      }
+
+      function captureWizardStep() {
+        if (wizardStep === 0) {
+          state.profile.name = (document.getElementById('wizName')?.value || '').trim();
+          state.profile.goal = (document.getElementById('wizGoal')?.value || '').trim();
+          state.profile.description = (document.getElementById('wizDesc')?.value || '').trim();
+        } else if (wizardStep === 1) {
+          const s = Number(document.getElementById('wizStart')?.value);
+          const e = Number(document.getElementById('wizEnd')?.value);
+          if (!Number.isNaN(s)) state.settings.startHour = s;
+          if (!Number.isNaN(e) && e > state.settings.startHour) state.settings.endHour = e;
+          const iv = Number(document.getElementById('wizInterval')?.value);
+          if (iv === 30 || iv === 60) state.settings.interval = iv;
+        } else if (wizardStep === 2) {
+          state.settings.geminiApiKey = (document.getElementById('wizApiKey')?.value || '').trim();
+        }
+        saveState();
+      }
+
+      /* Browser Notification Checker */
+      function checkNotifications() {
+        if (!state.settings.notificationsEnabled) return;
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        const todayIdx = getTodayDayIndex();
+        const todayKey = getTodayKey();
+        const nowMins = getCurrentMinutes();
+        const lead = Number(state.settings.notifyMinutesBefore) || 0;
+
+        Object.entries(state.blocks).forEach(([key, block]) => {
+          const [dStr, timeKey] = key.split('_');
+          if (Number(dStr) !== todayIdx || !isBlockVisibleOnDay(block, todayIdx)) return;
+          if (getBlockStatus(block, todayKey) === 'done') return;
+          const notifId = `${todayKey}_${key}`;
+          if (notifiedKeys.has(notifId)) return;
+          const startMins = timeKeyToMinutes(timeKey);
+          const diff = startMins - nowMins;
+          if (diff <= lead && diff >= -1) {
+            notifiedKeys.add(notifId);
+            try {
+              new Notification(`Upcoming: ${block.title}`, {
+                body: `Starts at ${formatTimeLabel(timeKey)} — ${(block.tasks || []).length} task(s) inside.`
+              });
+            } catch (e) { /* Ignore blocked notifications */ }
+          }
+        });
+      }
+
+      /* Event Wiring */
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('openSettingsIconBtn').addEventListener('click', () => switchTab('settings'));
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('editGoalBtn').addEventListener('click', openGoalModal);
+      document.getElementById('closeGoalModalBtn').addEventListener('click', closeGoalModal);
+      document.getElementById('cancelGoalModalBtn').addEventListener('click', closeGoalModal);
+      document.getElementById('saveGoalModalBtn').addEventListener('click', () => {
+        state.profile.goal = document.getElementById('goalInput').value.trim();
+        state.profile.goalNote = document.getElementById('goalNoteInput').value.trim();
+        state.profile.description = document.getElementById('goalDescInput').value.trim();
+        saveState();
+        closeGoalModal();
+        renderAll();
+        toast('Long-term goal updated.');
+      });
+
+      document.getElementById('addTodayBlockBtn').addEventListener('click', () => {
+        const todayIdx = getTodayDayIndex();
+        const slots = getTimeSlots();
+        const nowMins = getCurrentMinutes();
+        const nextFree = slots.find(s => timeKeyToMinutes(s) >= nowMins && !state.blocks[`${todayIdx}_${s}`]) || slots[0];
+        openBlockModal(`${todayIdx}_${nextFree}`);
+      });
+
+      document.getElementById('dailyTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('dailyTaskInput');
+        const text = input.value.trim();
+        if (!text) return;
+        state.dailyTasks.push({ id: uid(), text, done: false, date: getTodayKey() });
+        input.value = '';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('autoRescheduleAllBtn').addEventListener('click', () => {
+        rescheduleBlocks(getEffectiveMissedToday());
+      });
+
+      // Block modal events
+      document.getElementById('closeBlockModalBtn').addEventListener('click', closeBlockModal);
+      document.getElementById('cancelBlockModalBtn').addEventListener('click', closeBlockModal);
+      document.getElementById('saveBlockBtn').addEventListener('click', saveBlockFromModal);
+      document.getElementById('blockDaySelect').addEventListener('change', renderBlockModalControls);
+      document.getElementById('addSubtaskRowBtn').addEventListener('click', () => {
+        if (draftSubtasks.length < 5) {
+          draftSubtasks.push({ id: uid(), text: '', done: false });
+          renderBlockModalControls();
+        }
+      });
+      document.querySelectorAll('[data-status-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          draftStatus = btn.dataset.statusOpt;
+          renderBlockModalControls();
+        });
+      });
+      document.getElementById('rescheduleSingleBtn').addEventListener('click', () => {
+        if (!editingKey || !state.blocks[editingKey]) return;
+        const [_, tStr] = editingKey.split('_');
+        const item = { key: editingKey, timeKey: tStr, block: state.blocks[editingKey] };
+        closeBlockModal();
+        rescheduleBlocks([item]);
+      });
+      document.getElementById('deleteBlockBtn').addEventListener('click', () => {
+        if (!editingKey) return;
+        delete state.blocks[editingKey];
+        saveState();
+        closeBlockModal();
+        renderAll();
+        toast('Block removed.');
+      });
+
+      // Coach events
+      document.getElementById('nextOfflineTipBtn').addEventListener('click', () => {
+        state.coach.lastAiTip = null;
+        state.coach.tipCursor++;
+        saveState();
+        renderCoachView();
+      });
+      document.getElementById('generateAiTipBtn').addEventListener('click', fetchLiveAiTip);
+      document.getElementById('saveCurrentTipBtn').addEventListener('click', () => {
+        const title = document.getElementById('activeTipTitle').textContent;
+        const body = document.getElementById('activeTipBody').textContent;
+        state.coach.savedTips.unshift({ id: uid(), category: title, text: body });
+        saveState();
+        renderCoachView();
+        toast('Tip saved.');
+      });
+      document.getElementById('saveCoachDescBtn').addEventListener('click', () => {
+        state.profile.description = document.getElementById('coachSelfDescInput').value.trim();
+        state.coach.lastAiTip = null;
+        state.coach.tipCursor = 0;
+        saveState();
+        renderAll();
+        toast('Description saved — tips refreshed.');
+      });
+      document.getElementById('customMantraForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('customMantraInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        state.coach.savedTips.unshift({ id: uid(), category: 'Personal Note', text: txt });
+        inp.value = '';
+        saveState();
+        renderCoachView();
+        toast('Personal note saved.');
+      });
+
+      // Settings events
+      document.getElementById('saveHoursBtn').addEventListener('click', () => {
+        const start = Number(document.getElementById('startHourSelect').value);
+        const end = Number(document.getElementById('endHourSelect').value);
+        if (end <= start) {
+          toast('End hour must be after start hour.');
+          return;
+        }
+        state.settings.startHour = start;
+        state.settings.endHour = end;
+        state.settings.interval = Number(document.getElementById('intervalSelect').value);
+        saveState();
+        renderAll();
+        toast('Timetable hours updated.');
+      });
+
+      document.getElementById('savePrefsBtn').addEventListener('click', async () => {
+        const wantNotif = document.getElementById('notifToggle').checked;
+        if (wantNotif && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+          try {
+            const res = await Notification.requestPermission();
+            if (res !== 'granted') {
+              toast('Notification permission was not granted.');
+              document.getElementById('notifToggle').checked = false;
+              state.settings.notificationsEnabled = false;
+            } else {
+              state.settings.notificationsEnabled = true;
+            }
+          } catch (e) {
+            state.settings.notificationsEnabled = false;
+            toast('Browser notifications are unavailable in this preview context.');
+          }
+        } else {
+          state.settings.notificationsEnabled = wantNotif && (typeof Notification !== 'undefined' && Notification.permission === 'granted');
+        }
+        state.settings.notifyMinutesBefore = Number(document.getElementById('notifLeadSelect').value);
+        state.settings.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
+        saveState();
+        renderAll();
+        toast('Preferences saved.');
+      });
+
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const exportObj = {
+          ...state,
+          settings: { ...state.settings, geminiApiKey: '' } // Exclude API key for safety
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cadence-backup-${getTodayKey()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+        toast('Backup exported (API key excluded for safety).');
+      });
+
+      document.getElementById('importDataInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+            const keepKey = state.settings.geminiApiKey || '';
+            const base = defaultState();
+            state = {
+              ...base,
+              ...parsed,
+              profile: { ...base.profile, ...(parsed.profile || {}) },
+              settings: { ...base.settings, ...(parsed.settings || {}), geminiApiKey: parsed.settings?.geminiApiKey || keepKey },
+              blocks: parsed.blocks || {},
+              dailyTasks: Array.isArray(parsed.dailyTasks) ? parsed.dailyTasks : [],
+              history: parsed.history || {},
+              coach: { ...base.coach, ...(parsed.coach || {}) }
+            };
+            saveState();
+            renderAll();
+            toast('Backup imported successfully.');
+          } catch (err) {
+            toast('Could not import file — please choose a valid Cadence JSON backup.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('reopenWizardBtn').addEventListener('click', openWizard);
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.add('open');
+      });
+      document.getElementById('cancelConfirmBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.remove('open');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = defaultState();
+        saveState();
+        document.getElementById('confirmModal').classList.remove('open');
+        renderAll();
+        openWizard();
+        toast('All data cleared.');
+      });
+
+      // Wizard events
+      document.getElementById('wizardSkipBtn').addEventListener('click', closeWizard);
+      document.getElementById('wizardBackBtn').addEventListener('click', () => {
+        captureWizardStep();
+        if (wizardStep > 0) wizardStep--;
+        renderWizard();
+      });
+      document.getElementById('wizardNextBtn').addEventListener('click', () => {
+        captureWizardStep();
+        if (wizardStep < 2) {
+          wizardStep++;
+          renderWizard();
+        } else {
+          closeWizard();
+          toast('Welcome! Click any timetable slot or add a daily task to begin.');
+        }
+      });
+
+      /* Describe Your Routine -> Timetable Parser */
+      let parsedRoutineBlocks = [];
+
+      function expandDayTokens(text) {
+        const lower = text.toLowerCase();
+        if (/\b(daily|every\s*day|all\s*days|mon-sun|monday-sunday)\b/.test(lower)) return [0,1,2,3,4,5,6];
+        if (/\b(weekdays?|mon-fri|monday-friday)\b/.test(lower)) return [0,1,2,3,4];
+        if (/\b(weekends?|sat-sun|saturday-sunday)\b/.test(lower)) return [5,6];
+        const map = { mon: 0, monday: 0, tue: 1, tues: 1, tuesday: 1, wed: 2, wednesday: 2, thu: 3, thur: 3, thurs: 3, thursday: 3, fri: 4, friday: 4, sat: 5, saturday: 5, sun: 6, sunday: 6 };
+        const rangeMatch = lower.match(/\b(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\s*(?:-|to|–)\s*(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/);
+        if (rangeMatch) {
+          const a = map[rangeMatch[1]], b = map[rangeMatch[2]];
+          const out = [];
+          if (a <= b) { for (let i = a; i <= b; i++) out.push(i); }
+          else { for (let i = a; i < 7; i++) out.push(i); for (let i = 0; i <= b; i++) out.push(i); }
+          return out;
+        }
+        const found = new Set();
+        Object.keys(map).forEach(k => {
+          if (new RegExp('\\b' + k + '\\b').test(lower)) found.add(map[k]);
+        });
+        return found.size ? Array.from(found).sort((a, b) => a - b) : [0,1,2,3,4,5,6];
+      }
+
+      function parseTimeTo24(str) {
+        const m = str.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i);
+        if (!m) return null;
+        let h = Number(m[1]);
+        let min = m[2] ? Number(m[2]) : 0;
+        const mer = (m[3] || '').toLowerCase();
+        if (mer === 'pm' && h < 12) h += 12;
+        if (mer === 'am' && h === 12) h = 0;
+        if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+        return { h, min };
+      }
+
+      function parseRoutineOffline(raw) {
+        const lines = raw.split(/\n+|;+/).map(l => l.trim()).filter(Boolean);
+        const results = [];
+        let colorIdx = 0;
+
+        lines.forEach(line => {
+          const timeMatch = line.match(/\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\b([01]?\d|2[0-3]):[0-5]\d\b/i);
+          if (!timeMatch) return;
+          const t = parseTimeTo24(timeMatch[0]);
+          if (!t) return;
+
+          const days = expandDayTokens(line);
+          // Remainder after the time token (ignore optional range end like "- 9am")
+          let rest = line.slice(timeMatch.index + timeMatch[0].length)
+            .replace(/^\s*(?:-|to|–)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?/i, '')
+            .replace(/^\s*[-–—:,.]+\s*/, '')
+            .trim();
+
+          if (!rest) return;
+          let title = rest;
+          let tasks = [];
+          const splitColon = rest.match(/^([^:(]+)[:(]([^)]+)\)?$/);
+          if (splitColon) {
+            title = splitColon[1].trim();
+            tasks = splitColon[2].split(/,+/).map(x => x.trim()).filter(Boolean).slice(0, 5);
+          } else {
+            const dashTasks = rest.split(/\s+[-–—]\s+/);
+            if (dashTasks.length > 1) {
+              title = dashTasks[0].trim();
+              tasks = dashTasks.slice(1).join(', ').split(/,+/).map(x => x.trim()).filter(Boolean).slice(0, 5);
+            }
+          }
+          if (!title) return;
+
+          results.push({
+            days,
+            hour: t.h,
+            minute: t.min,
+            title: title.slice(0, 50),
+            tasks,
+            color: SWATCH_COLORS[colorIdx % SWATCH_COLORS.length]
+          });
+          colorIdx++;
+        });
+        return results;
+      }
+
+      function renderRoutinePreview(items) {
+        parsedRoutineBlocks = items;
+        const wrap = document.getElementById('routinePreviewWrap');
+        const list = document.getElementById('routinePreviewList');
+        const applyBtn = document.getElementById('applyRoutineBtn');
+        const titleEl = document.getElementById('routinePreviewTitle');
+
+        if (!items.length) {
+          wrap.classList.add('hidden');
+          applyBtn.disabled = true;
+          return;
+        }
+        wrap.classList.remove('hidden');
+        applyBtn.disabled = false;
+        titleEl.textContent = `Preview (${items.length} schedule block${items.length > 1 ? 's' : ''})`;
+        list.innerHTML = items.map(it => {
+          const dayLabel = it.days.length === 7 ? 'Daily' : it.days.map(d => DAYS[d]).join(', ');
+          const tKey = `${pad(it.hour)}:${pad(it.minute >= 30 ? 30 : 0)}`;
+          const tasksLabel = it.tasks.length ? it.tasks.join(' · ') : 'No sub-tasks yet';
+          return `<div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;background:var(--surface-subtle);">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;">
+              <span><span class="color-dot" style="display:inline-block;margin-right:6px;background:${escapeHtml(it.color)}"></span>${escapeHtml(it.title)}</span>
+              <span style="color:var(--text-subtle);font-weight:500;">${dayLabel} · ${formatTimeLabel(tKey)}</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${escapeHtml(tasksLabel)}</div>
+          </div>`;
+        }).join('');
+      }
+
+      function openRoutineTextModal() {
+        parsedRoutineBlocks = [];
+        document.getElementById('routinePreviewWrap').classList.add('hidden');
+        document.getElementById('applyRoutineBtn').disabled = true;
+        document.getElementById('routineTextModal').classList.add('open');
+      }
+
+      function closeRoutineTextModal() {
+        document.getElementById('routineTextModal').classList.remove('open');
+      }
+
+      document.getElementById('openRoutineTextBtn').addEventListener('click', openRoutineTextModal);
+      document.getElementById('closeRoutineTextBtn').addEventListener('click', closeRoutineTextModal);
+      document.getElementById('cancelRoutineTextBtn').addEventListener('click', closeRoutineTextModal);
+
+      document.getElementById('parseRoutineOfflineBtn').addEventListener('click', () => {
+        const raw = document.getElementById('routineTextInput').value.trim();
+        if (!raw) { toast('Write or paste your routine first.'); return; }
+        const items = parseRoutineOffline(raw);
+        if (!items.length) {
+          toast('No times found. Try lines like: "Mon-Fri 7:00 AM Study: Physics, Math"');
+          renderRoutinePreview([]);
+          return;
+        }
+        renderRoutinePreview(items);
+        toast(`Parsed ${items.length} block${items.length > 1 ? 's' : ''}. Review and click Apply.`);
+      });
+
+      document.getElementById('parseRoutineAiBtn').addEventListener('click', async () => {
+        const raw = document.getElementById('routineTextInput').value.trim();
+        if (!raw) { toast('Write or paste your routine first.'); return; }
+        const key = (state.settings.geminiApiKey || '').trim();
+        if (!key) {
+          toast('No Gemini API key found — using offline converter instead.');
+          const items = parseRoutineOffline(raw);
+          renderRoutinePreview(items);
+          return;
+        }
+        const btn = document.getElementById('parseRoutineAiBtn');
+        btn.disabled = true;
+        btn.textContent = 'Converting...';
+        const promptText = `Convert this routine description into a JSON array of timetable blocks. Each object MUST have: "days" (array of integers 0=Mon..6=Sun), "hour" (0-23 integer), "minute" (0 or 30 integer), "title" (short name), "tasks" (array of up to 5 short sub-task strings). Return ONLY valid JSON array, no markdown.
+Routine:
+${raw}`;
+        try {
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { temperature: 0.2 }
+              })
+            }
+          );
+          if (!resp.ok) throw new Error('API failed');
+          const data = await resp.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const match = txt.match(/\[[\s\S]*\]/);
+          if (!match) throw new Error('No JSON array');
+          const arr = JSON.parse(match[0]);
+          const cleaned = arr.map((it, idx) => ({
+            days: Array.isArray(it.days) ? it.days.map(Number).filter(n => n >= 0 && n <= 6) : [0,1,2,3,4,5,6],
+            hour: Math.max(0, Math.min(23, Number(it.hour) || 8)),
+            minute: Number(it.minute) >= 30 ? 30 : 0,
+            title: String(it.title || 'Routine Block').slice(0, 50),
+            tasks: Array.isArray(it.tasks) ? it.tasks.map(String).filter(Boolean).slice(0, 5) : [],
+            color: SWATCH_COLORS[idx % SWATCH_COLORS.length]
+          })).filter(it => it.days.length > 0);
+          if (!cleaned.length) throw new Error('Empty result');
+          renderRoutinePreview(cleaned);
+          toast(`AI converted ${cleaned.length} block${cleaned.length > 1 ? 's' : ''}. Review and click Apply.`);
+        } catch (err) {
+          const fallback = parseRoutineOffline(raw);
+          renderRoutinePreview(fallback);
+          toast(fallback.length ? 'AI unavailable — used offline converter instead.' : 'Could not reach AI. Try structured lines like "Mon-Fri 7am Study: Physics, Math".');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Convert with AI';
+        }
+      });
+
+      document.getElementById('applyRoutineBtn').addEventListener('click', () => {
+        if (!parsedRoutineBlocks.length) return;
+        const replaceAll = document.getElementById('routineReplaceToggle').checked;
+        if (replaceAll) state.blocks = {};
+
+        // Auto-adjust timetable interval/hours so every imported block is visible
+        let needHalfHour = false;
+        let minH = state.settings.startHour;
+        let maxH = state.settings.endHour;
+
+        parsedRoutineBlocks.forEach(it => {
+          if (it.minute === 30) needHalfHour = true;
+          if (it.hour < minH) minH = it.hour;
+          if (it.hour + 1 > maxH) maxH = Math.min(24, it.hour + 1);
+          const timeKey = `${pad(it.hour)}:${pad(needHalfHour || state.settings.interval === 30 ? it.minute : 0)}`;
+          it.days.forEach(dIdx => {
+            const key = `${dIdx}_${timeKey}`;
+            state.blocks[key] = {
+              id: uid(),
+              title: it.title,
+              color: it.color,
+              tasks: it.tasks.map(txt => ({ id: uid(), text: txt, doneByDate: {} })),
+              statusByDate: {}
+            };
+          });
+        });
+        if (needHalfHour) state.settings.interval = 30;
+        state.settings.startHour = Math.max(0, minH);
+        state.settings.endHour = Math.max(state.settings.startHour + 1, maxH);
+
+        saveState();
+        closeRoutineTextModal();
+        renderAll();
+        toast(`Applied ${parsedRoutineBlocks.length} routine block${parsedRoutineBlocks.length > 1 ? 's' : ''} to your timetable.`);
+      });
+
+      // Initialize
+      renderAll();
+      if (!state.onboarded) {
+        openWizard();
+      }
+      setInterval(checkNotifications, 30000);
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+    })();
+  </script>
+</body>
+</html>
