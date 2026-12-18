@@ -1400,7 +1400,7 @@
 
       function getTimeSlots() {
         const slots = [];
-        const start = Number(state.settings.startHour) || 6;
+        const start = Number.isFinite(Number(state.settings.startHour)) ? Number(state.settings.startHour) : 6;
         const end = Math.max(start + 1, Number(state.settings.endHour) || 22);
         const step = Number(state.settings.interval) === 30 ? 30 : 60;
         for (let total = start * 60; total < end * 60; total += step) {
@@ -2550,12 +2550,13 @@
         return found.size ? Array.from(found).sort((a, b) => a - b) : [0,1,2,3,4,5,6];
       }
 
-      function parseTimeTo24(str) {
-        const m = str.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i);
+      function parseTimeTo24(str, fallbackMeridiem) {
+        const cleaned = str.replace(/\b([ap])\s*\.\s*m\.?/gi, '$1m');
+        const m = cleaned.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i);
         if (!m) return null;
         let h = Number(m[1]);
         let min = m[2] ? Number(m[2]) : 0;
-        const mer = (m[3] || '').toLowerCase();
+        const mer = (m[3] || fallbackMeridiem || '').toLowerCase();
         if (mer === 'pm' && h < 12) h += 12;
         if (mer === 'am' && h === 12) h = 0;
         if (h < 0 || h > 23 || min < 0 || min > 59) return null;
@@ -2567,20 +2568,47 @@
         const results = [];
         let colorIdx = 0;
 
-        lines.forEach(line => {
-          const timeMatch = line.match(/\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\b([01]?\d|2[0-3]):[0-5]\d\b/i);
-          if (!timeMatch) return;
-          const t = parseTimeTo24(timeMatch[0]);
+        lines.forEach(lineRaw => {
+          const line = lineRaw.replace(/\b([ap])\s*\.\s*m\.?/gi, '$1m');
+          const days = expandDayTokens(line);
+
+          // Match either a time range (e.g. "3:00 - 4:00 PM" or "7am to 9am") or a single time ("3pm", "15:00", "3:00 PM")
+          const rangeRegex = /\b(\d{1,2}(?::\d{2})?)\s*(am|pm)?\s*(?:-|to|–|—)\s*(\d{1,2}(?::\d{2})?)\s*(am|pm)?\b/i;
+          const singleRegex = /\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)|(?:[01]?\d|2[0-3]):[0-5]\d)\b/i;
+
+          let t = null;
+          let matchStart = -1;
+          let matchEnd = -1;
+
+          const rm = line.match(rangeRegex);
+          if (rm && (rm[2] || rm[4] || rm[1].includes(':') || rm[3].includes(':'))) {
+            // If only end time specifies am/pm (e.g. "3:00 - 4:00 PM"), inherit it onto the start time
+            const inheritedMer = rm[2] || rm[4] || '';
+            t = parseTimeTo24(rm[1] + (rm[2] ? ' ' + rm[2] : ''), inheritedMer);
+            matchStart = rm.index;
+            matchEnd = rm.index + rm[0].length;
+          } else {
+            const sm = line.match(singleRegex);
+            if (sm) {
+              t = parseTimeTo24(sm[0]);
+              matchStart = sm.index;
+              matchEnd = sm.index + sm[0].length;
+            }
+          }
           if (!t) return;
 
-          const days = expandDayTokens(line);
-          // Remainder after the time token (ignore optional range end like "- 9am")
-          let rest = line.slice(timeMatch.index + timeMatch[0].length)
-            .replace(/^\s*(?:-|to|–)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?/i, '')
-            .replace(/^\s*[-–—:,.]+\s*/, '')
-            .trim();
-
+          // Build remainder from text AFTER the time; if empty, fall back to text BEFORE the time (e.g., "Study at 3:00 PM")
+          let rest = line.slice(matchEnd).replace(/^\s*[-–—:,.]+\s*/, '').trim();
+          if (!rest) {
+            rest = line.slice(0, matchStart)
+              .replace(/\b(daily|every\s*day|all\s*days|weekdays?|weekends?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/gi, '')
+              .replace(/\b(from|at|on|to|in|the|every)\b/gi, '')
+              .replace(/[-–—:,.]+/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+          }
           if (!rest) return;
+
           let title = rest;
           let tasks = [];
           const splitColon = rest.match(/^([^:(]+)[:(]([^)]+)\)?$/);
@@ -2728,8 +2756,8 @@ ${raw}`;
 
         // Auto-adjust timetable interval/hours so every imported block is visible
         let needHalfHour = false;
-        let minH = state.settings.startHour;
-        let maxH = state.settings.endHour;
+        let minH = replaceAll ? 23 : state.settings.startHour;
+        let maxH = replaceAll ? 1 : state.settings.endHour;
 
         parsedRoutineBlocks.forEach(it => {
           if (it.minute === 30) needHalfHour = true;
